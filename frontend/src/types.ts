@@ -109,8 +109,6 @@ export type WaveResult = {
   trajectory: WavePoint[]
 }
 
-// расширяем CalculationResult — но сервер кладёт wave внутрь result,
-// поэтому добавим отдельный тип для «сырого» ответа
 export type RawCalculationResponse = {
   variants: ResultBlock[]
   charts: ChartBlock[]

@@ -3,7 +3,7 @@
   padding: 4px 10px;
   font-size: 12px;
   font-weight: 500;
-  color: var(--info-text-color);
+  color: var(--tag-text-color);
   background-color: var(--tag-bg);
   border-radius: 1em;
 }

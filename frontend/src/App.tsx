@@ -1,4 +1,3 @@
-// App.tsx
 import { useMemo, useState } from 'react';
 import { Header } from './components/header/component';
 import { Layout } from './components/layout/component';

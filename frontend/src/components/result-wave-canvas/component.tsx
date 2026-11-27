@@ -1,4 +1,3 @@
-// components/result-wave-canvas/component.tsx
 import type { WavePoint } from '../../types';
 import styles from './component.module.css';
 

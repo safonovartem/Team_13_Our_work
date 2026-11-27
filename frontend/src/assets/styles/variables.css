@@ -4,8 +4,10 @@
     Oxygen, Ubuntu, Cantarell, 'Open Sans', 'Helvetica Neue', sans-serif;
 
   --dashboard-bg: #f5f6fa;
+
   --panels-bg: #ffffff;
-  --tag-bg: #f3f4fb;
+  --tag-bg: #def5ec;
+  --tag-text-color: #2fb385;
   --input-field-bg: #ffffff;
 
   --properties-form-groups-bg: #f3f4fb;
@@ -16,9 +18,9 @@
   --info-text-color: #6b7085;
 
   --main-border-color: #e2e4ee;
-  --important-border-color: #000000;
+  --important-border-color: #2fb385;
 
-  --filled-button-bg: #a4a4a4;
+  --filled-button-bg: #3b3f8f;
   --filled-button-text-color: #ffffff;
   --transparent-button-text-color: #1f2233;
 }

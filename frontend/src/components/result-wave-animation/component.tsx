@@ -1,4 +1,3 @@
-// components/result-wave-animation/component.tsx
 import { useEffect, useMemo, useState } from 'react';
 import type { WaveResult } from '../../types';
 import {
