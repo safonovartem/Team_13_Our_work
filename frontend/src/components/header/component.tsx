@@ -13,10 +13,10 @@ export function Header() {
         <span className={styles.title}>РВС-2000 Аварийный сценарий</span>
       </div>
       <div className={styles.buttons}>
-        <button type="button" className="transparent">
+        {/* <button type="button" className="transparent">
           Сохранить
         </button>
-        <button type="button">Отчёт</button>
+        <button type="button">Отчёт</button> */}
       </div>
     </div>
   );
