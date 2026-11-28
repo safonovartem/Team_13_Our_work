@@ -139,3 +139,59 @@ export type CalculationResult = {
   clearanceL?: number
   variantMeta?: VariantMeta[]
 }
+
+// Авторизация
+
+export type User = {
+  id: number
+  email: string
+  username: string
+  full_name: string
+  organization?: string
+  role: string
+  is_active: boolean
+  created_at?: string
+  updated_at?: string
+}
+
+/** null — не авторизован; User — авторизован */
+export type CurrentUser = User | null
+
+export type AuthMode = 'login' | 'register'
+
+export type LoginRequest = {
+  login: string
+  password: string
+}
+
+export type RegisterRequest = {
+  email: string
+  username: string
+  password: string
+  full_name: string
+  organization?: string
+}
+
+export type LoginResponse = {
+  access_token: string
+  token_type: string
+  expires_in: number
+  user: User
+}
+
+/** Поля формы */
+export type AccountFormFields = {
+  email: string
+  username: string
+  password: string
+  full_name: string
+  organization: string
+}
+
+export const EMPTY_ACCOUNT_FORM: AccountFormFields = {
+  email: '',
+  username: '',
+  password: '',
+  full_name: '',
+  organization: '',
+}

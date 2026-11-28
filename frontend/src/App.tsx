@@ -11,13 +11,16 @@ import { ResultWaveAnimation } from './components/result-wave-animation/componen
 import { ToastStack } from './components/toast-stack/component';
 import { calculate, ApiError } from './api';
 import { useToasts } from './hooks/use-toasts';
-import { FormValues, EMPTY_FORM, CalculationResult } from './types';
+import { FormValues, EMPTY_FORM, CalculationResult, User } from './types';
 import { WaveScene } from './components/result-wave-canvas/component';
+import { AccountForm } from './components/account-form/component';
+import { useAuth } from './hooks/use-auth';
 
 export function App() {
   const [form, setForm] = useState<FormValues>(EMPTY_FORM);
   const [result, setResult] = useState<CalculationResult | null>(null);
   const [loading, setLoading] = useState(false);
+  const auth = useAuth();
   const { toasts, push, dismiss } = useToasts();
 
   const waveScene = useMemo(() => {
@@ -76,10 +79,31 @@ export function App() {
     setResult(null);
   };
 
+  if (!auth.user) {
+    return (
+      <>
+        <AccountForm
+          loading={auth.loading}
+          error={auth.error}
+          errorField={auth.errorField}
+          onLogin={auth.login}
+          onRegister={auth.register}
+          clearError={auth.clearError}
+        />
+        <ToastStack toasts={toasts} onDismiss={dismiss} />
+      </>
+    );
+  }
+
   return (
     <>
       <Layout
-        header={<Header />}
+        header={
+          <Header
+          // user={auth.user}
+          // onLogout={auth.logout}
+          />
+        }
         aside={
           <PropertiesPanel
             values={form}
@@ -154,7 +178,6 @@ export function App() {
           </>
         )}
       </Layout>
-
       <ToastStack toasts={toasts} onDismiss={dismiss} />
     </>
   );

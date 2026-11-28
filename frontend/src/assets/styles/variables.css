@@ -23,4 +23,16 @@
   --filled-button-bg: #3b3f8f;
   --filled-button-text-color: #ffffff;
   --transparent-button-text-color: #1f2233;
+
+  --error-bg: #fde6e6;
+  --error-border: #f2b8b8;
+  --error-text-color: #8a1f1f;
+  --error-field-border: #d64545;
+
+  --field-border-color: #e2e4ee;
+  --field-text-color: #1f2233;
+  --field-placeholder-color: #9aa0b5;
+
+  --form-title-color: #1f2233;
+  --link-action-color: #3b3f8f;
 }

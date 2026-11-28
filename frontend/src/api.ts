@@ -5,6 +5,10 @@ import type {
   ChartBlock,
   WaveResult,
   VariantMeta,
+  LoginRequest,
+  LoginResponse,
+  RegisterRequest,
+  User,
 } from './types'
 
 const BASE_URL = import.meta.env.VITE_API_BASE_URL ?? 'http://127.0.0.1:8000'
@@ -39,7 +43,7 @@ function toOptionalNumber(
   return Number.isFinite(n) ? n : undefined
 }
 
-// ─── toCalculationResult: сырой ответ → ваш тип ─────
+// ─── toCalculationResult: сырой ответ → результат вычислений ─────
 
 export function toCalculationResult(raw: any): CalculationResult {
   const rawResult = raw.result ?? {}
@@ -114,31 +118,88 @@ export async function calculate(form: FormValues): Promise<CalculationResult> {
     body: JSON.stringify(toRequest(form)),
   })
 
-  if (!response.ok) {
-    const body = await response.json().catch(() => null)
+  if (!response.ok) await parseError(response)
+  return toCalculationResult(await response.json())
+}
 
-    // 422 от Pydantic: detail — массив объектов с loc/msg
-    if (Array.isArray(body?.detail)) {
-      const first = body.detail[0]
-      const field = Array.isArray(first?.loc)
-        ? first.loc[first.loc.length - 1]
-        : undefined
-      throw new ApiError(
-        response.status,
-        first?.msg ?? 'Ошибка валидации',
-        body.code,
-        field,
-      )
-    }
+const TOKEN_KEY = 'tsp_access_token'
 
-    // доменная ошибка: { detail: string, code }
-    const message =
-      typeof body?.detail === 'string'
-        ? body.detail
-        : `Ошибка расчёта (${response.status})`
+export function getToken(): string | null {
+  return localStorage.getItem(TOKEN_KEY)
+}
 
-    throw new ApiError(response.status, message, body?.code, body?.field)
+export function setToken(token: string | null): void {
+  if (token) localStorage.setItem(TOKEN_KEY, token)
+  else localStorage.removeItem(TOKEN_KEY)
+}
+
+/** Заголовки для защищённых запросов */
+function authHeaders(): Record<string, string> {
+  const token = getToken()
+  return token ? { Authorization: `Bearer ${token}` } : {}
+}
+
+// Разбор ошибок (общий для всех эндпоинтов)
+async function parseError(response: Response): Promise<never> {
+  const body = await response.json().catch(() => null)
+
+  if (Array.isArray(body?.detail)) {
+    const first = body.detail[0]
+    const field = Array.isArray(first?.loc)
+      ? first.loc[first.loc.length - 1]
+      : undefined
+    throw new ApiError(
+      response.status,
+      first?.msg ?? 'Ошибка валидации',
+      body.code,
+      field,
+    )
   }
 
-  return toCalculationResult(await response.json())
+  const message =
+    typeof body?.detail === 'string'
+      ? body.detail
+      : `Ошибка запроса (${response.status})`
+
+  throw new ApiError(response.status, message, body?.code, body?.field)
+}
+
+// Auth
+
+export async function register(payload: RegisterRequest): Promise<User> {
+  const response = await fetch(`${BASE_URL}/api/auth/register`, {
+    method: 'POST',
+    headers: { 'Content-Type': 'application/json' },
+    body: JSON.stringify(payload),
+  })
+
+  if (!response.ok) await parseError(response)
+  return (await response.json()) as User
+}
+
+export async function login(payload: LoginRequest): Promise<LoginResponse> {
+  const response = await fetch(`${BASE_URL}/api/auth/login`, {
+    method: 'POST',
+    headers: { 'Content-Type': 'application/json' },
+    body: JSON.stringify(payload),
+  })
+
+  if (!response.ok) await parseError(response)
+
+  const data = (await response.json()) as LoginResponse
+  setToken(data.access_token)
+  return data
+}
+
+export async function fetchMe(): Promise<User> {
+  const response = await fetch(`${BASE_URL}/api/auth/me`, {
+    headers: authHeaders(),
+  })
+
+  if (!response.ok) await parseError(response)
+  return (await response.json()) as User
+}
+
+export function logout(): void {
+  setToken(null)
 }
