@@ -11,7 +11,7 @@ import { ResultWaveAnimation } from './components/result-wave-animation/componen
 import { ToastStack } from './components/toast-stack/component';
 import { calculate, ApiError } from './api';
 import { useToasts } from './hooks/use-toasts';
-import { FormValues, EMPTY_FORM, CalculationResult, User } from './types';
+import { FormValues, EMPTY_FORM, CalculationResult } from './types';
 import { WaveScene } from './components/result-wave-canvas/component';
 import { AccountForm } from './components/account-form/component';
 import { useAuth } from './hooks/use-auth';
@@ -100,12 +100,7 @@ export function App() {
   return (
     <>
       <Layout
-        header={
-          <Header
-          // user={auth.user}
-          // onLogout={auth.logout}
-          />
-        }
+        header={<Header />}
         aside={
           <PropertiesPanel
             values={form}

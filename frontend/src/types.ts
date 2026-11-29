@@ -1,6 +1,48 @@
 import { ChartDataset, Point } from 'chart.js'
 
-// Результаты
+// --- Форма параметров ---
+
+// Названия параметров
+export type FieldName =
+  // Параметры вычислительного ядра
+  'tank_volume' | 'clearance_l' | 'crest_width_b' | 'plain_wall_height'
+
+// Параметры формы
+export type FormValues = Record<FieldName, number | string | null>
+
+// Параметры формы по умолчанию
+export const EMPTY_FORM: FormValues = {
+  // Параметры вычислительного ядра
+  tank_volume: 5000, // Объём контейнера
+  clearance_l: 3, // Межстенное расстояние
+  crest_width_b: 1, // Вылет горизонтального козырька
+  plain_wall_height: null, // Высота защитной стенки
+}
+
+// Тип резервуара
+export type TankName =
+  | 'РВС-700 · 700 м³'
+  | 'РВС-2000 · 2 000 м³'
+  | 'РВС-5000 · 5 000 м³'
+  | 'РВС-10000 · 10 000 м³'
+  | 'РВС-20000 · 20 000 м³'
+  | 'РВС-30000 · 30 000 м³'
+
+export type TankType = {
+  name: TankName
+  volume: number
+}
+
+export const TANK_TYPES: TankType[] = [
+  { name: 'РВС-700 · 700 м³', volume: 700 },
+  { name: 'РВС-2000 · 2 000 м³', volume: 2000 },
+  { name: 'РВС-5000 · 5 000 м³', volume: 5000 },
+  { name: 'РВС-10000 · 10 000 м³', volume: 10000 },
+  { name: 'РВС-20000 · 20 000 м³', volume: 20000 },
+  { name: 'РВС-30000 · 30 000 м³', volume: 30000 },
+] as const
+
+// --- Результаты вычислений ---
 
 export type ResultItem = {
   title: string
@@ -14,7 +56,7 @@ export type ResultBlock = {
   items: ResultItem[]
 }
 
-// название осей графиков
+// Название осей графиков
 export type ChartAxis = {
   title?: string
   unit?: string
@@ -27,73 +69,7 @@ export type ChartBlock = {
   yAxis?: ChartAxis
 }
 
-// Форма параметров
-
-export type FieldName =
-  // Параметры объекта
-  | 'objectName'
-  | 'objectDiameter'
-  | 'objectType'
-  | 'objectWidth'
-  | 'objectHeight'
-  | 'objectLength'
-  | 'objectVolume'
-  | 'objectMaterial'
-  | 'wallThickness'
-
-  // Параметры содержимого
-  | 'liquidType'
-  | 'liquidDensity' // плотность
-  | 'liquidViscosity' // вязкость
-  | 'liquidTemperature'
-  | 'fillLevel'
-  | 'liquidVolume'
-
-  // Параметры вычислительного ядра
-  | 'clearanceL'
-  | 'crestWidthB'
-  | 'plainWallHeight'
-
-export type FormValues = Record<FieldName, number | string | null>
-
-export const EMPTY_FORM: FormValues = {
-  objectName: '',
-  objectDiameter: 0,
-  objectType: 'РВС-5000 · 5 000 м³',
-  objectHeight: 0,
-  objectLength: 0,
-  objectWidth: 0,
-  objectVolume: 0,
-  objectMaterial: 'Сталь',
-  wallThickness: 0,
-  liquidType: 'Вода',
-  liquidDensity: 0,
-  liquidViscosity: 0,
-  liquidTemperature: 0,
-  fillLevel: 100,
-  liquidVolume: 0,
-
-  // Параметры вычислительного ядра
-  clearanceL: 3, // Межстенное расстояние
-  crestWidthB: 1, // Вылет горизонтального козырька
-  plainWallHeight: null, // Высота защитной стенки
-}
-
-export const TANK_TYPES = [
-  'РВС-700 · 700 м³',
-  'РВС-2000 · 2 000 м³',
-  'РВС-5000 · 5 000 м³',
-  'РВС-10000 · 10 000 м³',
-  'РВС-20000 · 20 000 м³',
-  'РВС-30000 · 30 000 м³',
-] as const
-
-export const TANK_MATERIALS = ['Сталь'] as const
-
-export const LIQUID_TYPES = ['Вода'] as const
-
 // Перелив воды
-
 export type WavePoint = {
   time_s: number
   distance_m: number
@@ -109,6 +85,7 @@ export type WaveResult = {
   trajectory: WavePoint[]
 }
 
+// Результат вычислений от сервера
 export type RawCalculationResponse = {
   variants: ResultBlock[]
   charts: ChartBlock[]
@@ -127,6 +104,7 @@ export type VariantMeta = {
   safetyScore: number
 }
 
+// Результат вычислений для отображения
 export type CalculationResult = {
   variants: ResultBlock[]
   charts: ChartBlock[]

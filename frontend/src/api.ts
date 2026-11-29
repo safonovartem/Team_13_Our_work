@@ -13,32 +13,26 @@ import type {
 
 const BASE_URL = import.meta.env.VITE_API_BASE_URL ?? 'http://127.0.0.1:8000'
 
-// ─── toRequest: FormValues → тело from-form ─────────
-
-interface FromFormRequest {
-  objectType: string
-  objectVolume?: number
-  clearanceL?: number
-  crestWidthB?: number
-  plainWallHeight?: number
+interface CalculationRequest {
+  tank_volume?: number
+  clearance_l?: number
+  crest_width_b?: number
+  plain_wall_height?: number
   scenarios?: ('plain' | 'gwk')[]
 }
 
-export function toRequest(form: FormValues): FromFormRequest {
+export function toRequest(form: FormValues): CalculationRequest {
   return {
-    objectType: String(form.objectType),
-    objectVolume: toOptionalNumber(form.objectVolume),
-    clearanceL: toOptionalNumber(form.clearanceL),
-    crestWidthB: toOptionalNumber(form.crestWidthB),
-    plainWallHeight: toOptionalNumber(form.plainWallHeight),
+    tank_volume: toOptionalNumber(form.tank_volume),
+    clearance_l: toOptionalNumber(form.clearance_l),
+    crest_width_b: toOptionalNumber(form.crest_width_b),
+    plain_wall_height: toOptionalNumber(form.plain_wall_height),
     scenarios: ['plain', 'gwk'],
   }
 }
 
-function toOptionalNumber(
-  v: number | string | undefined | null,
-): number | undefined {
-  if (v === '' || v === undefined || v === null) return undefined
+function toOptionalNumber(v: number | string | null): number | undefined {
+  if (v === '' || v === null) return undefined
   const n = Number(v)
   return Number.isFinite(n) ? n : undefined
 }
@@ -112,7 +106,7 @@ export class ApiError extends Error {
 }
 
 export async function calculate(form: FormValues): Promise<CalculationResult> {
-  const response = await fetch(`${BASE_URL}/api/calculations/from-form`, {
+  const response = await fetch(`${BASE_URL}/api/calculations`, {
     method: 'POST',
     headers: { 'Content-Type': 'application/json' },
     body: JSON.stringify(toRequest(form)),
