@@ -79,7 +79,7 @@
   font-weight: 400;
 }
 
-/* Инпут: переопределяем глобальные, задаём точные цвета/шрифт */
+/* переопределяем глобальные, задаём точные цвета/шрифт */
 .field input {
   width: 100%;
   padding: 10px 12px;
@@ -150,11 +150,21 @@
   border-radius: 0;
   font-family: var(--inter);
   font-size: 13px;
-  font-weight: 400;
+  font-weight: 600;
   color: var(--link-action-color);
   cursor: pointer;
 }
 
 .switchAction:hover {
   text-decoration: underline;
+}
+
+.successPanel {
+  padding: 12px 16px;
+  background-color: var(--success-bg);
+  border: 1px solid var(--success-border);
+  border-radius: 8px;
+  color: var(--success-text-color);
+  font-size: 14px;
+  line-height: 1.4;
 }

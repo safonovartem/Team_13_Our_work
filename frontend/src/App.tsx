@@ -86,9 +86,11 @@ export function App() {
           loading={auth.loading}
           error={auth.error}
           errorField={auth.errorField}
+          success={auth.success}
           onLogin={auth.login}
           onRegister={auth.register}
           clearError={auth.clearError}
+          clearSuccess={auth.clearSuccess}
         />
         <ToastStack toasts={toasts} onDismiss={dismiss} />
       </>

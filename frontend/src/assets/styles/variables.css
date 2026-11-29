@@ -35,4 +35,8 @@
 
   --form-title-color: #1f2233;
   --link-action-color: #3b3f8f;
+
+  --success-bg: #e9f7ee;
+  --success-border: #b7e4c7;
+  --success-text-color: #14532d;
 }

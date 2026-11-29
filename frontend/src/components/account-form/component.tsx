@@ -1,4 +1,4 @@
-import { useState } from 'react';
+import { useEffect, useRef, useState } from 'react';
 import type { AccountFormFields, AuthMode } from '../../types';
 import { EMPTY_ACCOUNT_FORM } from '../../types';
 import logo from '../../assets/logo.svg';
@@ -8,10 +8,14 @@ interface AccountFormProps {
   loading: boolean;
   error: string | null;
   errorField?: string | null;
+  success?: string | null;
   onLogin: (login: string, password: string) => Promise<void>;
   onRegister: (fields: AccountFormFields) => Promise<void>;
   clearError: () => void;
+  clearSuccess: () => void;
 }
+
+const SUCCESS_REDIRECT_MS = 2000;
 
 const FIELD_LABELS: Record<keyof AccountFormFields, string> = {
   email: 'Email',
@@ -49,12 +53,15 @@ export function AccountForm({
   loading,
   error,
   errorField,
+  success,
   onLogin,
   onRegister,
   clearError,
+  clearSuccess,
 }: AccountFormProps) {
   const [mode, setMode] = useState<AuthMode>('login');
   const [fields, setFields] = useState<AccountFormFields>(EMPTY_ACCOUNT_FORM);
+  const redirectTimer = useRef<number | null>(null);
 
   const setField =
     (name: keyof AccountFormFields) =>
@@ -65,7 +72,26 @@ export function AccountForm({
     setMode(next);
     setFields((prev) => ({ ...prev, password: '' }));
     clearError();
+    clearSuccess();
   };
+
+  useEffect(() => {
+    if (!success) return;
+
+    const email = fields.email;
+    redirectTimer.current = window.setTimeout(() => {
+      setMode('login');
+      setFields((prev) => ({ ...prev, email, password: '' }));
+      clearSuccess();
+    }, SUCCESS_REDIRECT_MS);
+
+    return () => {
+      if (redirectTimer.current !== null) {
+        window.clearTimeout(redirectTimer.current);
+        redirectTimer.current = null;
+      }
+    };
+  }, [success, fields.email, clearSuccess]);
 
   const handleSubmit = async () => {
     if (mode === 'login') {
@@ -81,13 +107,11 @@ export function AccountForm({
 
   return (
     <div className={styles.page}>
-      {/* шапка: логотип + название сервиса */}
       <a href="/" className={styles.brand}>
         <img src={logo} alt="" className={styles.brandLogo} />
         <span className={styles.brandName}>Tank Safety Platform</span>
       </a>
 
-      {/* карточка формы по центру */}
       <form
         className={styles.card}
         onSubmit={(e) => {
@@ -99,6 +123,12 @@ export function AccountForm({
         <h1 className={styles.title}>
           {mode === 'login' ? 'Вход в систему' : 'Регистрация'}
         </h1>
+
+        {success && (
+          <div className={styles.successPanel} role="status">
+            {success}
+          </div>
+        )}
 
         {error && (
           <div className={styles.errorPanel} role="alert">
@@ -140,7 +170,8 @@ export function AccountForm({
 
             <label className={styles.field}>
               <span className={styles.fieldLabel}>
-                {FIELD_LABELS.full_name}
+                {FIELD_LABELS.full_name}{' '}
+                <span className={styles.optional}>(необязательно)</span>
               </span>
               <input
                 type="text"
@@ -216,7 +247,7 @@ export function AccountForm({
             type="button"
             className={styles.submit}
             onClick={handleSubmit}
-            disabled={loading}
+            disabled={loading || Boolean(success)}
           >
             {loading
               ? 'Подождите…'
@@ -234,6 +265,7 @@ export function AccountForm({
                 type="button"
                 className={styles.switchAction}
                 onClick={() => switchMode('register')}
+                disabled={loading}
               >
                 Зарегистрироваться
               </button>
@@ -245,6 +277,7 @@ export function AccountForm({
                 type="button"
                 className={styles.switchAction}
                 onClick={() => switchMode('login')}
+                disabled={loading}
               >
                 Войти
               </button>
