@@ -111,7 +111,7 @@ export type CalculationResult = {
   wave?: WaveResult
   recommendedVariant?: string
 
-  // для сцены
+  // для анимации
   tankDiameterM?: number
   liquidLevelH0M?: number
   clearanceL?: number

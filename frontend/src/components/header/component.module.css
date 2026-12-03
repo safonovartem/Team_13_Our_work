@@ -15,6 +15,18 @@
   align-items: center;
 }
 
+.menuButton {
+  padding: 5px;
+  width: 36px;
+  height: 36px;
+  background-color: var(--menu-button-bg);
+  border: 1px solid var(--menu-button-border-color);
+  border-radius: 8px;
+  background-image: url('../../assets/icons/menu-open-button.svg');
+  background-repeat: no-repeat;
+  background-position: center;
+}
+
 .logoImg {
   width: 36px;
   height: auto;

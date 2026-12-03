@@ -5,6 +5,7 @@ export function Header() {
   return (
     <div className={styles.container}>
       <div className={styles.info}>
+        <button className={styles.menuButton}></button>
         <a href="/" className={styles.logo}>
           <img src={logo} alt="logo" className={styles.logoImg} />
           Tank Safety Platform

@@ -37,7 +37,7 @@ function toOptionalNumber(v: number | string | null): number | undefined {
   return Number.isFinite(n) ? n : undefined
 }
 
-// ─── toCalculationResult: сырой ответ → результат вычислений ─────
+// ответ сервера → результат для отображения
 
 export function toCalculationResult(raw: any): CalculationResult {
   const rawResult = raw.result ?? {}
