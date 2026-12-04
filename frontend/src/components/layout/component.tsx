@@ -1,17 +1,29 @@
-import { ReactNode } from 'react';
+import { ReactNode, useCallback, useState } from 'react';
 
 import styles from './component.module.css';
+import { Header } from '../header/component';
+import { ProjectsMenu } from '../projects-menu/component';
 
 interface LayoutProps {
-  header: ReactNode;
+  onLogout?: () => void;
   aside?: ReactNode;
   children?: ReactNode;
 }
 
-export function Layout({ header, aside, children }: LayoutProps) {
+export function Layout({ onLogout, aside, children }: LayoutProps) {
+  const [menuIsOpen, setMenuIsOpen] = useState<boolean>(false);
+
   return (
     <div className={aside ? styles.layout : styles.layoutNoAside}>
-      <header className={styles.headerArea}>{header}</header>
+      <div className={`${styles.overlay} ${!menuIsOpen ? styles.hidden : ''}`}>
+        <ProjectsMenu
+          onLogout={onLogout}
+          closeMenu={useCallback(() => setMenuIsOpen(false), [])}
+        />
+      </div>
+      <header className={styles.headerArea}>
+        <Header toggleMenu={() => setMenuIsOpen(!menuIsOpen)} />
+      </header>
       {aside && <aside className={styles.asideArea}>{aside}</aside>}
       <main className={styles.mainArea}>
         <div className={styles.resultsContainer}>{children}</div>

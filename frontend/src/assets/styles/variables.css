@@ -42,4 +42,6 @@
 
   --menu-button-border-color: #3b3f8f;
   --menu-button-bg: #e8e9f7;
+  --overlay-bg: rgba(31, 34, 51, 0.35);
+  --menu-action-color: #3b3f8f;
 }

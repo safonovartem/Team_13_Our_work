@@ -1,0 +1,79 @@
+.container {
+  position: relative;
+  top: -1px;
+  bottom: 0;
+  background-color: var(--panels-bg);
+  box-shadow: 6px 0 24px rgba(0, 0, 0, 0.14);
+  min-width: 320px;
+  display: flex;
+  flex-direction: column;
+  justify-content: space-between;
+}
+
+.menuHeader {
+  padding: 16px 22px;
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  border-bottom: 1px solid var(--main-border-color);
+}
+
+.title {
+  font-size: 16px;
+}
+
+.closeMenuButton {
+  padding: 0;
+  width: 32px;
+  height: 32px;
+  background-image: url('../../assets/icons/close-menu-arrow.png');
+  background-repeat: no-repeat;
+  background-position: center;
+}
+
+.menuContent {
+  display: flex;
+  flex-direction: column;
+  gap: 16px;
+  padding: 16px;
+}
+
+.createProjectButton {
+  width: 100%;
+}
+
+.createProjectButton::before {
+  content: '+ ';
+}
+
+.menuFooter {
+  padding: 16px 20px;
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 16px;
+  border-top: 1px solid var(--main-border-color);
+}
+
+.userInfo {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+}
+
+.userName {
+  font-size: 13px;
+  font-weight: 600;
+}
+
+.userEmail {
+  font-size: 12px;
+  color: var(--info-text-color);
+}
+
+.exitButton {
+  background-color: transparent;
+  color: var(--menu-action-color);
+  font-weight: 500;
+  font-size: 13px;
+}

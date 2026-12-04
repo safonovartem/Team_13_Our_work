@@ -1,11 +1,19 @@
 import styles from './component.module.css';
 import logo from '../../assets/logo.svg';
 
-export function Header() {
+interface HeaderProps {
+  toggleMenu: () => void;
+}
+
+export function Header({ toggleMenu }: HeaderProps) {
   return (
     <div className={styles.container}>
       <div className={styles.info}>
-        <button className={styles.menuButton}></button>
+        <button
+          className={styles.menuButton}
+          onClick={() => toggleMenu()}
+          type="button"
+        ></button>
         <a href="/" className={styles.logo}>
           <img src={logo} alt="logo" className={styles.logoImg} />
           Tank Safety Platform

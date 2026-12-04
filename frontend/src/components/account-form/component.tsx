@@ -1,4 +1,4 @@
-import { useEffect, useRef, useState } from 'react';
+import { useCallback, useEffect, useRef, useState } from 'react';
 import type { AccountFormFields, AuthMode } from '../../types';
 import { EMPTY_ACCOUNT_FORM } from '../../types';
 import logo from '../../assets/logo.svg';
@@ -244,9 +244,15 @@ export function AccountForm({
 
         <div className={styles.actions}>
           <button
-            type="button"
+            type="submit"
             className={styles.submit}
-            onClick={handleSubmit}
+            onClick={useCallback(
+              (e) => {
+                e.preventDefault();
+                handleSubmit();
+              },
+              [fields],
+            )}
             disabled={loading || Boolean(success)}
           >
             {loading

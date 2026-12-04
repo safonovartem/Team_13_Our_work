@@ -100,7 +100,7 @@ export function App() {
   return (
     <>
       <Layout
-        header={<Header />}
+        onLogout={auth.logout}
         aside={
           <PropertiesPanel
             values={form}
