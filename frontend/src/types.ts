@@ -173,3 +173,8 @@ export const EMPTY_ACCOUNT_FORM: AccountFormFields = {
   full_name: '',
   organization: '',
 }
+
+// Проекты
+export type ProjectInfoKeys = 'name'
+
+export type ProjectInfo = Record<ProjectInfoKeys, string>

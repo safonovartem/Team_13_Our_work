@@ -11,12 +11,20 @@ import { ResultWaveAnimation } from './components/result-wave-animation/componen
 import { ToastStack } from './components/toast-stack/component';
 import { calculate, ApiError } from './api';
 import { useToasts } from './hooks/use-toasts';
-import { FormValues, EMPTY_FORM, CalculationResult } from './types';
+import {
+  FormValues,
+  EMPTY_FORM,
+  CalculationResult,
+  ProjectInfo,
+} from './types';
 import { WaveScene } from './components/result-wave-canvas/component';
 import { AccountForm } from './components/account-form/component';
 import { useAuth } from './hooks/use-auth';
 
 export function App() {
+  const [projectInfo, setProjectInfo] = useState<ProjectInfo>({
+    name: 'Новый проект',
+  });
   const [form, setForm] = useState<FormValues>(EMPTY_FORM);
   const [result, setResult] = useState<CalculationResult | null>(null);
   const [loading, setLoading] = useState(false);
@@ -100,6 +108,8 @@ export function App() {
   return (
     <>
       <Layout
+        projectInfo={projectInfo}
+        onProjectInfoChange={setProjectInfo}
         onLogout={auth.logout}
         aside={
           <PropertiesPanel

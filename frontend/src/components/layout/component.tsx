@@ -3,15 +3,27 @@ import { ReactNode, useCallback, useState } from 'react';
 import styles from './component.module.css';
 import { Header } from '../header/component';
 import { ProjectsMenu } from '../projects-menu/component';
+import { ProjectInfo, ProjectInfoKeys } from '../../types';
 
 interface LayoutProps {
+  projectInfo: ProjectInfo;
+  onProjectInfoChange: (projectInfo: ProjectInfo) => void;
   onLogout?: () => void;
   aside?: ReactNode;
   children?: ReactNode;
 }
 
-export function Layout({ onLogout, aside, children }: LayoutProps) {
+export function Layout({
+  onLogout,
+  aside,
+  children,
+  projectInfo,
+  onProjectInfoChange,
+}: LayoutProps) {
   const [menuIsOpen, setMenuIsOpen] = useState<boolean>(false);
+
+  const setProjectInfoValue = (infoType: ProjectInfoKeys) => (value: string) =>
+    onProjectInfoChange({ ...projectInfo, [infoType]: value });
 
   return (
     <div className={aside ? styles.layout : styles.layoutNoAside}>
@@ -22,7 +34,11 @@ export function Layout({ onLogout, aside, children }: LayoutProps) {
         />
       </div>
       <header className={styles.headerArea}>
-        <Header toggleMenu={() => setMenuIsOpen(!menuIsOpen)} />
+        <Header
+          toggleMenu={() => setMenuIsOpen(!menuIsOpen)}
+          projectName={projectInfo.name}
+          onProjectNameChange={setProjectInfoValue('name')}
+        />
       </header>
       {aside && <aside className={styles.asideArea}>{aside}</aside>}
       <main className={styles.mainArea}>
