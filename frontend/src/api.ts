@@ -9,6 +9,8 @@ import type {
   LoginResponse,
   RegisterRequest,
   User,
+  ProjectInfo,
+  SavedProject,
 } from './types'
 
 const BASE_URL = import.meta.env.VITE_API_BASE_URL ?? 'http://127.0.0.1:8000'
@@ -196,4 +198,18 @@ export async function fetchMe(): Promise<User> {
 
 export function logout(): void {
   setToken(null)
+}
+
+// Проекты
+export async function createProject(
+  project: ProjectInfo,
+): Promise<SavedProject> {
+  const response = await fetch(`${BASE_URL}/api/projects`, {
+    method: 'POST',
+    headers: { 'Content-Type': 'application/json', ...authHeaders() },
+    body: JSON.stringify(project),
+  })
+
+  if (!response.ok) await parseError(response)
+  return (await response.json()) as SavedProject
 }

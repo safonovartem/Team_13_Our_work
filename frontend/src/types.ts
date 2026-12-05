@@ -175,6 +175,102 @@ export const EMPTY_ACCOUNT_FORM: AccountFormFields = {
 }
 
 // Проекты
-export type ProjectInfoKeys = 'name'
+export type ProjectInputData = {
+  schema_version: number
+  object: {
+    name: string
+    object_type: string
+    material: string
+    wall_thickness_mm: number
+    height_m: number
+    diameter_m: number
+    // length_m: number
+    // width_m: number
+    volume_m3: number
+  }
+  liquid: {
+    liquid_type: string
+    density_kg_m3: number
+    viscosity_cst: number
+    temperature_c: number
+    fill_level_percent: number
+    volume_m3: number
+  }
+  environment: {
+    ambient_temperature_c: number
+    terrain_type: string
+    surface_type: string
+    slope_degrees: number
+    has_obstacles: boolean
+    obstacles_description: string
+    containment: boolean
+    additional_params: {
+      additionalProp1: string
+      additionalProp2: string
+      additionalProp3: string
+    }
+  }
+}
 
-export type ProjectInfo = Record<ProjectInfoKeys, string>
+export type ProjectInfo = {
+  name: string
+  description: string
+  status: string
+  // input_data: ProjectInputData
+  comment: string
+}
+
+export const NEW_PROJECT: ProjectInfo = {
+  name: 'Новый проект',
+  description: 'string',
+  status: 'draft',
+  // input_data: {
+  //   schema_version: 1,
+  //   object: {
+  //     name: 'string',
+  //     object_type: 'vertical_cylinder',
+  //     material: 'string',
+  //     wall_thickness_mm: 500,
+  //     height_m: 1,
+  //     diameter_m: 1,
+  //     // length_m: 1,
+  //     // width_m: 1,
+  //     volume_m3: 1,
+  //   },
+  //   liquid: {
+  //     liquid_type: 'water',
+  //     density_kg_m3: 500,
+  //     viscosity_cst: 1000000,
+  //     temperature_c: -60,
+  //     fill_level_percent: 100,
+  //     volume_m3: 1000000,
+  //   },
+  //   environment: {
+  //     ambient_temperature_c: -60,
+  //     terrain_type: 'flat',
+  //     surface_type: 'asphalt',
+  //     slope_degrees: 90,
+  //     has_obstacles: false,
+  //     obstacles_description: 'string',
+  //     containment: false,
+  //     additional_params: {
+  //       additionalProp1: 'string',
+  //       additionalProp2: 'string',
+  //       additionalProp3: 'string',
+  //     },
+  //   },
+  // },
+  comment: 'string',
+}
+
+export type SavedProject = {
+  id: number
+  name: string
+  description: string
+  status: string
+  current_version: number
+  versions_count: number
+  created_at: string
+  updated_at: string
+  // input_data: ProjectInputData
+}

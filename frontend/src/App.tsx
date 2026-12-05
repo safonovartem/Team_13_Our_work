@@ -9,22 +9,21 @@ import { ResultPlaceholder } from './components/result-placeholder/component';
 import { ResultLineChart } from './components/result-line-chart/component';
 import { ResultWaveAnimation } from './components/result-wave-animation/component';
 import { ToastStack } from './components/toast-stack/component';
-import { calculate, ApiError } from './api';
+import { calculate, ApiError, createProject } from './api';
 import { useToasts } from './hooks/use-toasts';
 import {
   FormValues,
   EMPTY_FORM,
   CalculationResult,
   ProjectInfo,
+  NEW_PROJECT,
 } from './types';
 import { WaveScene } from './components/result-wave-canvas/component';
 import { AccountForm } from './components/account-form/component';
 import { useAuth } from './hooks/use-auth';
 
 export function App() {
-  const [projectInfo, setProjectInfo] = useState<ProjectInfo>({
-    name: 'Новый проект',
-  });
+  const [projectInfo, setProjectInfo] = useState<ProjectInfo>(NEW_PROJECT);
   const [form, setForm] = useState<FormValues>(EMPTY_FORM);
   const [result, setResult] = useState<CalculationResult | null>(null);
   const [loading, setLoading] = useState(false);
@@ -82,6 +81,32 @@ export function App() {
     }
   };
 
+  const handleCreateProject = async () => {
+    setLoading(true);
+    try {
+      const saved = await createProject(projectInfo);
+
+      // Обновляем локальный стейт данными из ответа сервера (там будет реальный ID)
+      setProjectInfo({
+        ...projectInfo,
+        name: saved.name, // имя, которое присвоил сервер (или наше)
+      });
+
+      // Сбрасываем форму и результаты для нового проекта
+      setForm(EMPTY_FORM);
+      setResult(null);
+
+      push('Проект успешно создан', 'success');
+    } catch (e) {
+      push(
+        e instanceof ApiError ? e.message : 'Ошибка создания проекта',
+        'error',
+      );
+    } finally {
+      setLoading(false);
+    }
+  };
+
   const handleReset = () => {
     setForm(EMPTY_FORM);
     setResult(null);
@@ -111,6 +136,8 @@ export function App() {
         projectInfo={projectInfo}
         onProjectInfoChange={setProjectInfo}
         onLogout={auth.logout}
+        onCreateProject={handleCreateProject}
+        user={auth.user!}
         aside={
           <PropertiesPanel
             values={form}

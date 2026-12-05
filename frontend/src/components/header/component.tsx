@@ -1,6 +1,7 @@
 import styles from './component.module.css';
 import logo from '../../assets/logo.svg';
 import { useEffect, useRef } from 'react';
+import { SavedProject } from '../../types';
 
 interface HeaderProps {
   toggleMenu: () => void;

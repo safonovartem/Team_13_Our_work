@@ -3,12 +3,14 @@ import { ReactNode, useCallback, useState } from 'react';
 import styles from './component.module.css';
 import { Header } from '../header/component';
 import { ProjectsMenu } from '../projects-menu/component';
-import { ProjectInfo, ProjectInfoKeys } from '../../types';
+import { ProjectInfo, User } from '../../types';
 
 interface LayoutProps {
   projectInfo: ProjectInfo;
   onProjectInfoChange: (projectInfo: ProjectInfo) => void;
   onLogout?: () => void;
+  onCreateProject: () => void;
+  user: User;
   aside?: ReactNode;
   children?: ReactNode;
 }
@@ -18,11 +20,13 @@ export function Layout({
   aside,
   children,
   projectInfo,
+  user,
   onProjectInfoChange,
+  onCreateProject,
 }: LayoutProps) {
   const [menuIsOpen, setMenuIsOpen] = useState<boolean>(false);
 
-  const setProjectInfoValue = (infoType: ProjectInfoKeys) => (value: string) =>
+  const setProjectInfoValue = (infoType: string) => (value: string) =>
     onProjectInfoChange({ ...projectInfo, [infoType]: value });
 
   return (
@@ -30,6 +34,11 @@ export function Layout({
       <div className={`${styles.overlay} ${!menuIsOpen ? styles.hidden : ''}`}>
         <ProjectsMenu
           onLogout={onLogout}
+          user={user}
+          onCreateProject={() => {
+            onCreateProject();
+            setMenuIsOpen(false);
+          }}
           closeMenu={useCallback(() => setMenuIsOpen(false), [])}
         />
       </div>
