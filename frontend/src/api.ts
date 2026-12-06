@@ -1,18 +1,19 @@
-import type {
-  CalculationResult,
-  FormValues,
-  ResultBlock,
-  ChartBlock,
-  WaveResult,
-  VariantMeta,
-  LoginRequest,
-  LoginResponse,
-  RegisterRequest,
-  User,
-  ProjectInfo,
-  SavedProject,
-  CalculationListItem,
-  SavedCalculation,
+import {
+  type CalculationResult,
+  type FormValues,
+  type ResultBlock,
+  type ChartBlock,
+  type WaveResult,
+  type VariantMeta,
+  type LoginRequest,
+  type LoginResponse,
+  type RegisterRequest,
+  type User,
+  type ProjectInfo,
+  type SavedProject,
+  type CalculationListItem,
+  type SavedCalculation,
+  type ReportCalculationInput,
 } from './types'
 
 const BASE_URL = import.meta.env.VITE_API_BASE_URL ?? 'http://127.0.0.1:8000'
@@ -23,6 +24,18 @@ interface CalculationRequest {
   crest_width_b?: number
   plain_wall_height?: number
   scenarios?: ('plain' | 'gwk')[]
+}
+
+export function toGetReportRequest(
+  item: CalculationListItem,
+): ReportCalculationInput {
+  return {
+    // Если не нашли — берем дефолтное имя
+    objectVolume: toOptionalNumber(item.input.tank_volume),
+    clearanceL: toOptionalNumber(item.input.clearance_l),
+    crestWidthB: toOptionalNumber(item.input.crest_width_b),
+    plainWallHeight: toOptionalNumber(item.input.plain_wall_height),
+  }
 }
 
 export function toRequest(form: FormValues): CalculationRequest {
@@ -296,4 +309,37 @@ export async function saveCalculation(
 
   if (!response.ok) await parseError(response)
   return (await response.json()) as SavedCalculation
+}
+
+// Отчёт
+export async function downloadReport(calculation: CalculationListItem) {
+  const response = await fetch(`${BASE_URL}/api/calculations/report-docx`, {
+    method: 'POST',
+    headers: {
+      'Content-Type': 'application/json',
+    },
+    body: JSON.stringify(toGetReportRequest(calculation)),
+  })
+
+  if (!response.ok) {
+    await parseError(response)
+  }
+
+  // Получаем бинарный файл
+  const blob = await response.blob()
+
+  // Создаем временную ссылку для скачивания
+  const url = window.URL.createObjectURL(blob)
+  const a = document.createElement('a')
+  a.href = url
+
+  const dateStr = new Date(calculation.created_at)
+    .toLocaleDateString('ru-RU')
+    .replace(/\./g, '-')
+  a.download = `report_${dateStr}.docx`
+
+  document.body.appendChild(a)
+  a.click() // Программный клик по ссылке
+  a.remove() // Удаляем элемент
+  window.URL.revokeObjectURL(url) // Освобождаем память
 }

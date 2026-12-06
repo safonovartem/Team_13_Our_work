@@ -297,3 +297,11 @@ export type SavedCalculation = CalculationListItem & {
   variants: any[]
   charts: any[]
 }
+
+// Отчёт
+export type ReportCalculationInput = {
+  objectVolume: number | undefined
+  clearanceL: number | undefined
+  crestWidthB: number | undefined
+  plainWallHeight: number | null | undefined
+}

@@ -1,7 +1,8 @@
 import styles from './component.module.css';
 import logo from '../../assets/logo.svg';
-import { useEffect, useRef } from 'react';
+import { useEffect, useRef, useState } from 'react';
 import { CalculationListItem } from '../../types';
+import { ApiError, downloadReport } from '../../api';
 
 interface HeaderProps {
   toggleMenu: () => void;
@@ -21,6 +22,24 @@ export function Header({
   onSelectCalculation,
 }: HeaderProps) {
   const projectNameRef = useRef<HTMLSpanElement>(null);
+  const [isDownloading, setIsDownloading] = useState(false);
+
+  const handleDownload = async () => {
+    const currentCalc = calculations.find(
+      (calc) => calc.id === currentCalculationId,
+    );
+
+    if (!currentCalc) return;
+
+    setIsDownloading(true);
+    try {
+      await downloadReport(currentCalc);
+    } catch (e) {
+      alert(e instanceof ApiError ? e.message : 'Ошибка при скачивании отчета');
+    } finally {
+      setIsDownloading(false);
+    }
+  };
 
   useEffect(() => {
     if (projectNameRef.current) {
@@ -73,7 +92,13 @@ export function Header({
             })}
           </select>
         )}
-        {/* <button type="button">Отчёт</button> */}
+        <button
+          type="button"
+          onClick={handleDownload}
+          disabled={!currentCalculationId || isDownloading}
+        >
+          {isDownloading ? 'Формирование...' : 'Скачать отчёт'}
+        </button>
       </div>
     </div>
   );
