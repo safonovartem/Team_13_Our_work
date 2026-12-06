@@ -14,6 +14,9 @@ import {
   createProject,
   getProjects,
   updateProject,
+  getCalculationById,
+  getProjectCalculations,
+  toCalculationResult,
 } from './api';
 import { useToasts } from './hooks/use-toasts';
 import {
@@ -52,6 +55,51 @@ export function App() {
       })
       .catch(() => push('Не удалось загрузить проекты', 'error'));
   }, [auth.user]);
+
+  // Загрузка последнего расчета при смене проекта
+  useEffect(() => {
+    if (!currentProjectId) return;
+
+    setLoading(true);
+
+    getProjectCalculations(currentProjectId)
+      .then(async (calculations) => {
+        if (calculations.length > 0) {
+          // Берем самый свежий расчет (первый в списке)
+          const latestCalc = calculations[0];
+
+          // Запрашиваем его полные данные
+          const fullCalc = await getCalculationById(
+            currentProjectId,
+            latestCalc.id,
+          );
+
+          // Восстанавливаем форму из параметров расчета
+          setForm({
+            tank_volume: fullCalc.input.tank_volume,
+            clearance_l: fullCalc.input.clearance_l,
+            crest_width_b: fullCalc.input.crest_width_b,
+            plain_wall_height: fullCalc.input.plain_wall_height,
+          });
+
+          // Восстанавливаем результаты
+          setResult(toCalculationResult(fullCalc));
+        } else {
+          // Если расчетов нет, сбрасываем форму и результат
+          setForm(EMPTY_FORM);
+          setResult(null);
+        }
+      })
+      .catch((e) => {
+        push(
+          e instanceof ApiError ? e.message : 'Ошибка загрузки истории',
+          'error',
+        );
+        setForm(EMPTY_FORM);
+        setResult(null);
+      })
+      .finally(() => setLoading(false));
+  }, [currentProjectId]);
 
   const waveScene = useMemo(() => {
     if (
@@ -140,9 +188,8 @@ export function App() {
   };
 
   const handleSelectProject = (p: SavedProject) => {
+    if (p.id === currentProjectId) return; // Если уже выбран, ничего не делаем
     setCurrentProjectId(p.id);
-    setForm(EMPTY_FORM);
-    setResult(null);
   };
 
   const handleReset = () => {

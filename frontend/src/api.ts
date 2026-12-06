@@ -11,6 +11,8 @@ import type {
   User,
   ProjectInfo,
   SavedProject,
+  CalculationListItem,
+  SavedCalculation,
 } from './types'
 
 const BASE_URL = import.meta.env.VITE_API_BASE_URL ?? 'http://127.0.0.1:8000'
@@ -244,4 +246,34 @@ export async function updateProject(
   })
   if (!response.ok) await parseError(response)
   return (await response.json()) as SavedProject
+}
+
+// Получить историю расчетов проекта
+export async function getProjectCalculations(
+  projectId: number,
+): Promise<CalculationListItem[]> {
+  const response = await fetch(
+    `${BASE_URL}/api/projects/${projectId}/calculations`,
+    {
+      headers: { ...authHeaders() },
+    },
+  )
+  if (!response.ok) await parseError(response)
+  const data = await response.json()
+  return data.items || []
+}
+
+// Получить конкретный расчет
+export async function getCalculationById(
+  projectId: number,
+  calculationId: number,
+): Promise<SavedCalculation> {
+  const response = await fetch(
+    `${BASE_URL}/api/projects/${projectId}/calculations/${calculationId}`,
+    {
+      headers: { ...authHeaders() },
+    },
+  )
+  if (!response.ok) await parseError(response)
+  return (await response.json()) as SavedCalculation
 }

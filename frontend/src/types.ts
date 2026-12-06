@@ -274,3 +274,26 @@ export type SavedProject = {
   updated_at: string
   // input_data: ProjectInputData
 }
+
+// Для списка расчетов (ответ GET /calculations)
+export type CalculationListItem = {
+  id: number
+  project_id: number
+  input: {
+    tank_volume: number
+    clearance_l: number
+    crest_width_b: number
+    plain_wall_height: number | null
+    scenarios: string[]
+  }
+  recommended_variant: string
+  has_form_data: boolean
+  created_at: string
+}
+
+// Полный расчет (ответ GET /calculations/{id})
+export type SavedCalculation = CalculationListItem & {
+  result: any // Сюда попадает полная структура CalculationResult
+  variants: any[]
+  charts: any[]
+}
