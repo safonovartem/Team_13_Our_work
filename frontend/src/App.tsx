@@ -17,6 +17,7 @@ import {
   getCalculationById,
   getProjectCalculations,
   toCalculationResult,
+  saveCalculation,
 } from './api';
 import { useToasts } from './hooks/use-toasts';
 import {
@@ -134,12 +135,26 @@ export function App() {
   }, [result]);
 
   const handleSubmit = async (values: FormValues) => {
-    if (!currentProjectId) return;
+    if (!currentProjectId) {
+      push('Сначала выберите или создайте проект', 'error');
+      return;
+    }
+
     setLoading(true);
     try {
-      const data = await calculate(values);
-      setResult(data);
-      // TODO: await saveCalculation(currentProjectId, values);
+      // 1. Выполняем и сохраняем расчет на сервере в рамках проекта
+      const savedData = await saveCalculation(currentProjectId, values);
+
+      setForm({
+        tank_volume: savedData.input.tank_volume,
+        clearance_l: savedData.input.clearance_l,
+        crest_width_b: savedData.input.crest_width_b,
+        plain_wall_height: savedData.input.plain_wall_height,
+      });
+
+      setResult(toCalculationResult(savedData));
+
+      push('Расчет выполнен и сохранен', 'success');
     } catch (e) {
       push(e instanceof ApiError ? e.message : 'Ошибка расчёта', 'error');
     } finally {

@@ -277,3 +277,23 @@ export async function getCalculationById(
   if (!response.ok) await parseError(response)
   return (await response.json()) as SavedCalculation
 }
+
+export async function saveCalculation(
+  projectId: number,
+  form: FormValues,
+): Promise<SavedCalculation> {
+  const response = await fetch(
+    `${BASE_URL}/api/projects/${projectId}/calculations`,
+    {
+      method: 'POST',
+      headers: {
+        'Content-Type': 'application/json',
+        ...authHeaders(),
+      },
+      body: JSON.stringify(toRequest(form)), // Отправляем параметры формы
+    },
+  )
+
+  if (!response.ok) await parseError(response)
+  return (await response.json()) as SavedCalculation
+}
