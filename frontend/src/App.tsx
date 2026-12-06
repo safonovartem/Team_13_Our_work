@@ -1,5 +1,4 @@
-import { useMemo, useState } from 'react';
-import { Header } from './components/header/component';
+import { useEffect, useMemo, useState } from 'react';
 import { Layout } from './components/layout/component';
 import { PropertiesPanel } from './components/properties-panel/component';
 import { ResultBlock } from './components/result-block/component';
@@ -9,26 +8,50 @@ import { ResultPlaceholder } from './components/result-placeholder/component';
 import { ResultLineChart } from './components/result-line-chart/component';
 import { ResultWaveAnimation } from './components/result-wave-animation/component';
 import { ToastStack } from './components/toast-stack/component';
-import { calculate, ApiError, createProject } from './api';
+import {
+  calculate,
+  ApiError,
+  createProject,
+  getProjects,
+  updateProject,
+} from './api';
 import { useToasts } from './hooks/use-toasts';
 import {
   FormValues,
   EMPTY_FORM,
   CalculationResult,
-  ProjectInfo,
-  NEW_PROJECT,
+  SavedProject,
 } from './types';
 import { WaveScene } from './components/result-wave-canvas/component';
 import { AccountForm } from './components/account-form/component';
 import { useAuth } from './hooks/use-auth';
 
 export function App() {
-  const [projectInfo, setProjectInfo] = useState<ProjectInfo>(NEW_PROJECT);
+  const [currentProjectId, setCurrentProjectId] = useState<number | null>(null);
+  const [projectsList, setProjectsList] = useState<SavedProject[]>([]);
   const [form, setForm] = useState<FormValues>(EMPTY_FORM);
   const [result, setResult] = useState<CalculationResult | null>(null);
   const [loading, setLoading] = useState(false);
   const auth = useAuth();
   const { toasts, push, dismiss } = useToasts();
+
+  const currentProject = useMemo(
+    () => projectsList.find((p) => p.id === currentProjectId) || null,
+    [projectsList, currentProjectId],
+  );
+
+  // Загрузка проектов при входе
+  useEffect(() => {
+    if (!auth.user) return;
+    getProjects()
+      .then((projects) => {
+        setProjectsList(projects);
+        if (projects.length > 0 && !currentProjectId) {
+          setCurrentProjectId(projects[0].id);
+        }
+      })
+      .catch(() => push('Не удалось загрузить проекты', 'error'));
+  }, [auth.user]);
 
   const waveScene = useMemo(() => {
     if (
@@ -63,40 +86,29 @@ export function App() {
   }, [result]);
 
   const handleSubmit = async (values: FormValues) => {
+    if (!currentProjectId) return;
     setLoading(true);
     try {
       const data = await calculate(values);
       setResult(data);
+      // TODO: await saveCalculation(currentProjectId, values);
     } catch (e) {
-      const message =
-        e instanceof ApiError
-          ? e.message
-          : e instanceof Error
-            ? e.message
-            : 'Неизвестная ошибка';
-      push(message, 'error');
-      // результат остаётся предыдущий
+      push(e instanceof ApiError ? e.message : 'Ошибка расчёта', 'error');
     } finally {
       setLoading(false);
     }
   };
 
+  // Создание нового проекта
   const handleCreateProject = async () => {
     setLoading(true);
     try {
-      const saved = await createProject(projectInfo);
-
-      // Обновляем локальный стейт данными из ответа сервера (там будет реальный ID)
-      setProjectInfo({
-        ...projectInfo,
-        name: saved.name, // имя, которое присвоил сервер (или наше)
-      });
-
-      // Сбрасываем форму и результаты для нового проекта
+      const saved = await createProject({});
+      setProjectsList((prev) => [saved, ...prev]);
+      setCurrentProjectId(saved.id);
       setForm(EMPTY_FORM);
       setResult(null);
-
-      push('Проект успешно создан', 'success');
+      push('Новый проект создан', 'success');
     } catch (e) {
       push(
         e instanceof ApiError ? e.message : 'Ошибка создания проекта',
@@ -105,6 +117,35 @@ export function App() {
     } finally {
       setLoading(false);
     }
+  };
+
+  // Переименование проекта (вызывается из Header при потере фокуса)
+  const handleProjectNameChange = async (newName: string) => {
+    if (!currentProject) return;
+
+    // Оптимистичное обновление
+    setProjectsList((prev) =>
+      prev.map((p) =>
+        p.id === currentProject.id ? { ...p, name: newName } : p,
+      ),
+    );
+
+    try {
+      const updated: SavedProject = await updateProject(currentProject.id, {
+        name: newName,
+      });
+      setProjectsList((prev) =>
+        prev.map((p) => (p.id === updated.id ? updated : p)),
+      );
+    } catch (e) {
+      push('Не удалось сохранить название', 'error');
+    }
+  };
+
+  const handleSelectProject = (p: SavedProject) => {
+    setCurrentProjectId(p.id);
+    setForm(EMPTY_FORM);
+    setResult(null);
   };
 
   const handleReset = () => {
@@ -133,14 +174,21 @@ export function App() {
   return (
     <>
       <Layout
-        projectInfo={projectInfo}
-        onProjectInfoChange={setProjectInfo}
+        projectInfo={
+          currentProject || {
+            name: 'Новый проект',
+            description: '',
+            status: 'draft',
+            comment: '',
+          }
+        }
+        onProjectNameChange={handleProjectNameChange}
         onLogout={auth.logout}
         onCreateProject={handleCreateProject}
         user={auth.user!}
-        projects={[]}
-        currentProjectId={null}
-        onSelectProject={() => {}}
+        projects={projectsList}
+        currentProjectId={currentProjectId}
+        onSelectProject={handleSelectProject}
         aside={
           <PropertiesPanel
             values={form}

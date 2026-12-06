@@ -213,11 +213,12 @@ export type ProjectInputData = {
 }
 
 export type ProjectInfo = {
+  id?: number
   name: string
   description: string
   status: string
   // input_data: ProjectInputData
-  comment: string
+  comment?: string
 }
 
 export const NEW_PROJECT: ProjectInfo = {

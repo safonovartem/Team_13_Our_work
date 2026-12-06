@@ -7,13 +7,13 @@ import { ProjectInfo, SavedProject, User } from '../../types';
 
 interface LayoutProps {
   projectInfo: ProjectInfo;
-  onProjectInfoChange: (projectInfo: ProjectInfo) => void;
+  onProjectNameChange: (newName: string) => void;
   onLogout?: () => void;
   onCreateProject: () => void;
+  user: User;
   projects: SavedProject[];
   currentProjectId: number | null;
   onSelectProject: (p: SavedProject) => void;
-  user: User;
   aside?: ReactNode;
   children?: ReactNode;
 }
@@ -24,16 +24,13 @@ export function Layout({
   children,
   projectInfo,
   user,
-  onProjectInfoChange,
+  onProjectNameChange,
   onCreateProject,
   projects,
   currentProjectId,
   onSelectProject,
 }: LayoutProps) {
   const [menuIsOpen, setMenuIsOpen] = useState<boolean>(false);
-
-  const setProjectInfoValue = (infoType: string) => (value: string) =>
-    onProjectInfoChange({ ...projectInfo, [infoType]: value });
 
   return (
     <div className={aside ? styles.layout : styles.layoutNoAside}>
@@ -55,7 +52,7 @@ export function Layout({
         <Header
           toggleMenu={() => setMenuIsOpen(!menuIsOpen)}
           projectName={projectInfo.name}
-          onProjectNameChange={setProjectInfoValue('name')}
+          onProjectNameChange={onProjectNameChange}
         />
       </header>
       {aside && <aside className={styles.asideArea}>{aside}</aside>}

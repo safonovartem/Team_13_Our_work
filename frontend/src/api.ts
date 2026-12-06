@@ -202,14 +202,46 @@ export function logout(): void {
 
 // Проекты
 export async function createProject(
-  project: ProjectInfo,
+  project: Partial<ProjectInfo>,
 ): Promise<SavedProject> {
   const response = await fetch(`${BASE_URL}/api/projects`, {
     method: 'POST',
     headers: { 'Content-Type': 'application/json', ...authHeaders() },
-    body: JSON.stringify(project),
+    body: JSON.stringify({
+      name: project.name ?? 'Новый проект',
+      description: project.description ?? '',
+      status: project.status ?? 'draft',
+      comment: project.comment ?? '',
+    }),
   })
 
+  if (!response.ok) await parseError(response)
+  return (await response.json()) as SavedProject
+}
+
+export async function getProjects(): Promise<SavedProject[]> {
+  const response = await fetch(`${BASE_URL}/api/projects`, {
+    headers: { ...authHeaders() },
+  })
+  if (!response.ok) await parseError(response)
+  const data = await response.json()
+  return data.items || []
+}
+
+export async function updateProject(
+  id: number,
+  project: Partial<ProjectInfo>,
+): Promise<SavedProject> {
+  const response = await fetch(`${BASE_URL}/api/projects/${id}`, {
+    method: 'PATCH',
+    headers: { 'Content-Type': 'application/json', ...authHeaders() },
+    body: JSON.stringify({
+      name: project.name,
+      description: project.description,
+      status: project.status,
+      comment: project.comment,
+    }),
+  })
   if (!response.ok) await parseError(response)
   return (await response.json()) as SavedProject
 }
