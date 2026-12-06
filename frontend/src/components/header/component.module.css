@@ -15,6 +15,18 @@
   align-items: center;
 }
 
+.menuButton {
+  padding: 5px;
+  width: 36px;
+  height: 36px;
+  background-color: var(--menu-button-bg);
+  border: 1px solid var(--menu-button-border-color);
+  border-radius: 8px;
+  background-image: url('../../assets/icons/menu-open-button.svg');
+  background-repeat: no-repeat;
+  background-position: center;
+}
+
 .logoImg {
   width: 36px;
   height: auto;
@@ -34,4 +46,31 @@
 .buttons {
   display: flex;
   gap: 16px;
+}
+
+.historySelect {
+  appearance: none;
+  background-color: transparent;
+  border: 1px solid var(--main-border-color);
+  color: var(--main-text-color);
+  font-family: var(--inter);
+  font-size: 14px;
+  font-weight: 500;
+  height: 40px;
+  padding: 0 32px 0 16px;
+  border-radius: 8px;
+  cursor: pointer;
+  outline: none;
+  background-image: url('../../assets/icons/dropdown-arrow.png');
+  background-repeat: no-repeat;
+  background-position: right 12px top 50%;
+}
+
+.historySelect:hover {
+  border-color: var(--dropdown-text-color);
+}
+
+.historySelect:focus {
+  border-color: var(--filled-button-bg);
+  box-shadow: 0 0 0 3px rgba(59, 63, 143, 0.12);
 }

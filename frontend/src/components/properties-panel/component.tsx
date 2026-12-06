@@ -1,10 +1,4 @@
-import {
-  FieldName,
-  FormValues,
-  LIQUID_TYPES,
-  TANK_MATERIALS,
-  TANK_TYPES,
-} from '../../types';
+import { FieldName, FormValues, TANK_TYPES } from '../../types';
 import { DropdownMenu } from '../dropdown-menu/component';
 import { PropertiesFormGroup } from '../properties-form-group/component';
 import { PropertyValueInputField } from '../property-value-input-field/component';
@@ -48,24 +42,24 @@ export function PropertiesPanel({
             <SignedFormField title="Тип и объём">
               <DropdownMenu
                 data={TANK_TYPES}
-                value={values.objectType!}
-                onChange={setField('objectType')}
+                value={values.tank_volume!}
+                onChange={setField('tank_volume')}
               />
             </SignedFormField>
             <SignedFormField title="Межстенное расстояние">
               <PropertyValueInputField
                 type="number"
                 measurementUnit="м"
-                value={values.clearanceL}
-                onChange={setField('clearanceL')}
+                value={values.clearance_l}
+                onChange={setField('clearance_l')}
               />
             </SignedFormField>
             <SignedFormField title="Вылет горизонтального козырька">
               <PropertyValueInputField
                 type="number"
                 measurementUnit="м"
-                value={values.crestWidthB}
-                onChange={setField('crestWidthB')}
+                value={values.crest_width_b}
+                onChange={setField('crest_width_b')}
               />
             </SignedFormField>
             <SignedFormField
@@ -75,8 +69,8 @@ export function PropertiesPanel({
               <PropertyValueInputField
                 type="number"
                 measurementUnit="м"
-                value={values.plainWallHeight}
-                onChange={setField('plainWallHeight')}
+                value={values.plain_wall_height}
+                onChange={setField('plain_wall_height')}
               />
             </SignedFormField>
           </PropertiesFormGroup>

@@ -16,6 +16,22 @@
     'main';
 }
 
+.overlay {
+  grid-row: 2 / -1;
+  grid-column: 1 / -1;
+  z-index: 1;
+  display: flex;
+  gap: 16px;
+  background-color: var(--overlay-bg);
+  width: 100%;
+}
+
+.overlay.hidden {
+  width: 0;
+  overflow: hidden;
+  background-color: transparent;
+}
+
 .headerArea {
   grid-area: header;
 }

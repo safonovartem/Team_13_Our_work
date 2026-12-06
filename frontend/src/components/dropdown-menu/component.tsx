@@ -1,5 +1,7 @@
+import { TankType } from '../../types';
+
 interface DropdownMenuProps {
-  data: readonly string[];
+  data: TankType[];
   value: string | number;
   onChange: (value: string | number) => void;
   disabled?: boolean;
@@ -20,10 +22,10 @@ export function DropdownMenu({
       disabled={disabled}
       value={value}
     >
-      {data.map((s, i) => {
+      {data.map((tankType, i) => {
         return (
-          <option key={i} value={s}>
-            {s}
+          <option key={i} value={tankType.volume}>
+            {tankType.name}
           </option>
         );
       })}

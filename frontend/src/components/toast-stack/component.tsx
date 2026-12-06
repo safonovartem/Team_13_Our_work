@@ -1,4 +1,3 @@
-// components/toast-stack/component.tsx
 import type { Toast } from '../../hooks/use-toasts';
 import styles from './component.module.css';
 

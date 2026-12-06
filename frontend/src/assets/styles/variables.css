@@ -23,4 +23,25 @@
   --filled-button-bg: #3b3f8f;
   --filled-button-text-color: #ffffff;
   --transparent-button-text-color: #1f2233;
+
+  --error-bg: #fde6e6;
+  --error-border: #f2b8b8;
+  --error-text-color: #8a1f1f;
+  --error-field-border: #d64545;
+
+  --field-border-color: #e2e4ee;
+  --field-text-color: #1f2233;
+  --field-placeholder-color: #9aa0b5;
+
+  --form-title-color: #1f2233;
+  --link-action-color: #3b3f8f;
+
+  --success-bg: #e9f7ee;
+  --success-border: #b7e4c7;
+  --success-text-color: #14532d;
+
+  --menu-button-border-color: #3b3f8f;
+  --menu-button-bg: #e8e9f7;
+  --overlay-bg: rgba(31, 34, 51, 0.35);
+  --menu-action-color: #3b3f8f;
 }
