@@ -3,11 +3,11 @@ import { ReactNode, useCallback, useState } from 'react';
 import styles from './component.module.css';
 import { Header } from '../header/component';
 import { ProjectsMenu } from '../projects-menu/component';
-import { ProjectInfo, SavedProject, User } from '../../types';
+import { SavedProject, User } from '../../types';
 
 interface LayoutProps {
-  projectInfo: ProjectInfo;
-  onProjectNameChange: (newName: string) => void;
+  projectName: string;
+  onProjectNameChange: (name: string) => void;
   onLogout?: () => void;
   onCreateProject: () => void;
   user: User;
@@ -19,12 +19,12 @@ interface LayoutProps {
 }
 
 export function Layout({
+  projectName,
+  onProjectNameChange,
   onLogout,
   aside,
   children,
-  projectInfo,
   user,
-  onProjectNameChange,
   onCreateProject,
   projects,
   currentProjectId,
@@ -45,13 +45,16 @@ export function Layout({
           closeMenu={useCallback(() => setMenuIsOpen(false), [])}
           projects={projects}
           currentProjectId={currentProjectId}
-          onSelectProject={onSelectProject}
+          onSelectProject={(p) => {
+            onSelectProject(p);
+            setMenuIsOpen(false);
+          }}
         />
       </div>
       <header className={styles.headerArea}>
         <Header
           toggleMenu={() => setMenuIsOpen(!menuIsOpen)}
-          projectName={projectInfo.name}
+          projectName={projectName}
           onProjectNameChange={onProjectNameChange}
         />
       </header>

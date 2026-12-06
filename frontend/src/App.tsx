@@ -123,7 +123,6 @@ export function App() {
   const handleProjectNameChange = async (newName: string) => {
     if (!currentProject) return;
 
-    // Оптимистичное обновление
     setProjectsList((prev) =>
       prev.map((p) =>
         p.id === currentProject.id ? { ...p, name: newName } : p,
@@ -131,9 +130,7 @@ export function App() {
     );
 
     try {
-      const updated: SavedProject = await updateProject(currentProject.id, {
-        name: newName,
-      });
+      const updated = await updateProject(currentProject.id, { name: newName });
       setProjectsList((prev) =>
         prev.map((p) => (p.id === updated.id ? updated : p)),
       );
@@ -174,14 +171,7 @@ export function App() {
   return (
     <>
       <Layout
-        projectInfo={
-          currentProject || {
-            name: 'Новый проект',
-            description: '',
-            status: 'draft',
-            comment: '',
-          }
-        }
+        projectName={currentProject?.name ?? 'Новый проект'}
         onProjectNameChange={handleProjectNameChange}
         onLogout={auth.logout}
         onCreateProject={handleCreateProject}

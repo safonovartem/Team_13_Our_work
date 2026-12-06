@@ -213,7 +213,6 @@ export type ProjectInputData = {
 }
 
 export type ProjectInfo = {
-  id?: number
   name: string
   description: string
   status: string
