@@ -35,6 +35,8 @@ class Settings:
     cors_origins: tuple[str, ...] = DEFAULT_CORS_ORIGINS
     bootstrap_admin_email: str | None = None
     bootstrap_admin_password: str | None = None
+    groq_api_key: str | None = None
+    groq_model: str = "openai/gpt-oss-120b"
 
     @classmethod
     def from_env(cls) -> "Settings":
@@ -53,6 +55,8 @@ class Settings:
             ),
             bootstrap_admin_email=_empty_to_none(os.getenv("TSP_ADMIN_EMAIL")),
             bootstrap_admin_password=_empty_to_none(os.getenv("TSP_ADMIN_PASSWORD")),
+            groq_api_key=_empty_to_none(os.getenv("TSP_GROQ_API_KEY")),
+            groq_model=os.getenv("TSP_GROQ_MODEL", "openai/gpt-oss-120b"),
         )
 
 
