@@ -3,13 +3,16 @@ import { ReactNode, useCallback, useState } from 'react';
 import styles from './component.module.css';
 import { Header } from '../header/component';
 import { ProjectsMenu } from '../projects-menu/component';
-import { ProjectInfo, User } from '../../types';
+import { ProjectInfo, SavedProject, User } from '../../types';
 
 interface LayoutProps {
   projectInfo: ProjectInfo;
   onProjectInfoChange: (projectInfo: ProjectInfo) => void;
   onLogout?: () => void;
   onCreateProject: () => void;
+  projects: SavedProject[];
+  currentProjectId: number | null;
+  onSelectProject: (p: SavedProject) => void;
   user: User;
   aside?: ReactNode;
   children?: ReactNode;
@@ -23,6 +26,9 @@ export function Layout({
   user,
   onProjectInfoChange,
   onCreateProject,
+  projects,
+  currentProjectId,
+  onSelectProject,
 }: LayoutProps) {
   const [menuIsOpen, setMenuIsOpen] = useState<boolean>(false);
 
@@ -40,6 +46,9 @@ export function Layout({
             setMenuIsOpen(false);
           }}
           closeMenu={useCallback(() => setMenuIsOpen(false), [])}
+          projects={projects}
+          currentProjectId={currentProjectId}
+          onSelectProject={onSelectProject}
         />
       </div>
       <header className={styles.headerArea}>

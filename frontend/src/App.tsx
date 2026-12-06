@@ -138,6 +138,9 @@ export function App() {
         onLogout={auth.logout}
         onCreateProject={handleCreateProject}
         user={auth.user!}
+        projects={[]}
+        currentProjectId={null}
+        onSelectProject={() => {}}
         aside={
           <PropertiesPanel
             values={form}

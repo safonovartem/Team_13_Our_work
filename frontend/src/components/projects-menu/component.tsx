@@ -1,4 +1,5 @@
-import { User } from '../../types';
+// components/projects-menu/component.tsx
+import { User, SavedProject } from '../../types';
 import styles from './component.module.css';
 
 interface ProjectsMenuProps {
@@ -6,6 +7,9 @@ interface ProjectsMenuProps {
   onCreateProject: () => void;
   onLogout?: () => void;
   user: User;
+  projects: SavedProject[];
+  currentProjectId: number | null;
+  onSelectProject: (p: SavedProject) => void;
 }
 
 export function ProjectsMenu({
@@ -13,6 +17,9 @@ export function ProjectsMenu({
   onLogout,
   onCreateProject,
   user,
+  projects,
+  currentProjectId,
+  onSelectProject,
 }: ProjectsMenuProps) {
   return (
     <div className={styles.container}>
@@ -33,14 +40,28 @@ export function ProjectsMenu({
           >
             Новый проект
           </button>
-          {/* <div className={styles.projectLists}>
-            <span className={styles.projectListTimeHeader}>Сегодня</span>
-            <ul className={styles.projectList}></ul>
-            <span className={styles.projectListTimeHeader}>Вчера</span>
-            <ul className={styles.projectList}></ul>
-            <span className={styles.projectListTimeHeader}>Ранее</span>
-            <ul className={styles.projectList}></ul>
-          </div> */}
+
+          <div className={styles.projectList}>
+            {projects.length > 0 ? (
+              projects.map((p) => {
+                const isActive = p.id === currentProjectId;
+                return (
+                  <button
+                    key={p.id}
+                    type="button"
+                    className={`${styles.projectItem} ${isActive ? styles.projectItemActive : ''}`}
+                    onClick={() => onSelectProject(p)}
+                  >
+                    {p.name}
+                  </button>
+                );
+              })
+            ) : (
+              <span className={styles.projectsPlaceholder}>
+                Проектов пока нет
+              </span>
+            )}
+          </div>
         </div>
       </section>
       <div className={styles.menuFooter}>

@@ -184,8 +184,8 @@ export type ProjectInputData = {
     wall_thickness_mm: number
     height_m: number
     diameter_m: number
-    // length_m: number
-    // width_m: number
+    length_m: number
+    width_m: number
     volume_m3: number
   }
   liquid: {
