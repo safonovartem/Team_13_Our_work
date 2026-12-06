@@ -1,4 +1,4 @@
-import { useEffect, useMemo, useState } from 'react';
+import { useEffect, useMemo, useRef, useState } from 'react';
 import { Layout } from './components/layout/component';
 import { PropertiesPanel } from './components/properties-panel/component';
 import { ResultBlock } from './components/result-block/component';
@@ -39,6 +39,7 @@ export function App() {
   const [currentCalculationId, setCurrentCalculationId] = useState<
     number | null
   >(null);
+  const skipNextCalculationsFetch = useRef(false);
 
   const [form, setForm] = useState<FormValues>(EMPTY_FORM);
   const [result, setResult] = useState<CalculationResult | null>(null);
@@ -67,6 +68,11 @@ export function App() {
   // Загрузка последнего расчета при смене проекта
   useEffect(() => {
     if (!currentProjectId) return;
+
+    if (skipNextCalculationsFetch.current) {
+      skipNextCalculationsFetch.current = false;
+      return;
+    }
 
     setLoading(true);
 
@@ -105,45 +111,6 @@ export function App() {
         );
         setForm(EMPTY_FORM);
         setResult(null);
-      })
-      .finally(() => setLoading(false));
-  }, [currentProjectId]);
-
-  useEffect(() => {
-    if (!currentProjectId) return;
-
-    setLoading(true);
-
-    getProjectCalculations(currentProjectId)
-      .then(async (calculations) => {
-        setCalculationsList(calculations);
-
-        if (calculations.length > 0) {
-          const latestCalc = calculations[0];
-          setCurrentCalculationId(latestCalc.id);
-
-          const fullCalc = await getCalculationById(
-            currentProjectId,
-            latestCalc.id,
-          );
-          setForm({
-            tank_volume: fullCalc.input.tank_volume,
-            clearance_l: fullCalc.input.clearance_l,
-            crest_width_b: fullCalc.input.crest_width_b,
-            plain_wall_height: fullCalc.input.plain_wall_height,
-          });
-          setResult(toCalculationResult(fullCalc));
-        } else {
-          setCurrentCalculationId(null);
-          setForm(EMPTY_FORM);
-          setResult(null);
-        }
-      })
-      .catch((e) => {
-        push(
-          e instanceof ApiError ? e.message : 'Ошибка загрузки истории',
-          'error',
-        );
       })
       .finally(() => setLoading(false));
   }, [currentProjectId]);
@@ -234,6 +201,7 @@ export function App() {
     try {
       const saved = await createProject({});
       setProjectsList((prev) => [saved, ...prev]);
+      skipNextCalculationsFetch.current = true;
       setCurrentProjectId(saved.id);
       setForm(EMPTY_FORM);
       setResult(null);
