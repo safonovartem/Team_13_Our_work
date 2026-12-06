@@ -3,7 +3,7 @@ import { ReactNode, useCallback, useState } from 'react';
 import styles from './component.module.css';
 import { Header } from '../header/component';
 import { ProjectsMenu } from '../projects-menu/component';
-import { SavedProject, User } from '../../types';
+import { CalculationListItem, SavedProject, User } from '../../types';
 
 interface LayoutProps {
   projectName: string;
@@ -14,6 +14,9 @@ interface LayoutProps {
   projects: SavedProject[];
   currentProjectId: number | null;
   onSelectProject: (p: SavedProject) => void;
+  calculations: CalculationListItem[];
+  currentCalculationId: number | null;
+  onSelectCalculation: (id: number) => void;
   aside?: ReactNode;
   children?: ReactNode;
 }
@@ -29,6 +32,9 @@ export function Layout({
   projects,
   currentProjectId,
   onSelectProject,
+  calculations,
+  currentCalculationId,
+  onSelectCalculation,
 }: LayoutProps) {
   const [menuIsOpen, setMenuIsOpen] = useState<boolean>(false);
 
@@ -56,6 +62,9 @@ export function Layout({
           toggleMenu={() => setMenuIsOpen(!menuIsOpen)}
           projectName={projectName}
           onProjectNameChange={onProjectNameChange}
+          calculations={calculations}
+          currentCalculationId={currentCalculationId}
+          onSelectCalculation={onSelectCalculation}
         />
       </header>
       {aside && <aside className={styles.asideArea}>{aside}</aside>}

@@ -1,17 +1,24 @@
 import styles from './component.module.css';
 import logo from '../../assets/logo.svg';
 import { useEffect, useRef } from 'react';
+import { CalculationListItem } from '../../types';
 
 interface HeaderProps {
   toggleMenu: () => void;
   projectName: string;
   onProjectNameChange: (value: string) => void;
+  calculations: CalculationListItem[];
+  currentCalculationId: number | null;
+  onSelectCalculation: (id: number) => void;
 }
 
 export function Header({
   toggleMenu,
   projectName,
   onProjectNameChange,
+  calculations,
+  currentCalculationId,
+  onSelectCalculation,
 }: HeaderProps) {
   const projectNameRef = useRef<HTMLSpanElement>(null);
 
@@ -44,9 +51,28 @@ export function Header({
         />
       </div>
       <div className={styles.buttons}>
-        <button type="button" className="transparent">
-          Сохранить
-        </button>
+        {calculations.length > 0 && (
+          <select
+            className={styles.historySelect}
+            value={currentCalculationId ?? ''}
+            onChange={(e) => onSelectCalculation(Number(e.target.value))}
+          >
+            {calculations.map((calc) => {
+              const date = new Date(calc.created_at).toLocaleString('ru-RU', {
+                day: '2-digit',
+                month: '2-digit',
+                year: 'numeric',
+                hour: '2-digit',
+                minute: '2-digit',
+              });
+              return (
+                <option key={calc.id} value={calc.id}>
+                  {date}
+                </option>
+              );
+            })}
+          </select>
+        )}
         {/* <button type="button">Отчёт</button> */}
       </div>
     </div>

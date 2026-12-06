@@ -9,7 +9,6 @@ import { ResultLineChart } from './components/result-line-chart/component';
 import { ResultWaveAnimation } from './components/result-wave-animation/component';
 import { ToastStack } from './components/toast-stack/component';
 import {
-  calculate,
   ApiError,
   createProject,
   getProjects,
@@ -25,6 +24,7 @@ import {
   EMPTY_FORM,
   CalculationResult,
   SavedProject,
+  CalculationListItem,
 } from './types';
 import { WaveScene } from './components/result-wave-canvas/component';
 import { AccountForm } from './components/account-form/component';
@@ -33,6 +33,13 @@ import { useAuth } from './hooks/use-auth';
 export function App() {
   const [currentProjectId, setCurrentProjectId] = useState<number | null>(null);
   const [projectsList, setProjectsList] = useState<SavedProject[]>([]);
+  const [calculationsList, setCalculationsList] = useState<
+    CalculationListItem[]
+  >([]);
+  const [currentCalculationId, setCurrentCalculationId] = useState<
+    number | null
+  >(null);
+
   const [form, setForm] = useState<FormValues>(EMPTY_FORM);
   const [result, setResult] = useState<CalculationResult | null>(null);
   const [loading, setLoading] = useState(false);
@@ -102,6 +109,67 @@ export function App() {
       .finally(() => setLoading(false));
   }, [currentProjectId]);
 
+  useEffect(() => {
+    if (!currentProjectId) return;
+
+    setLoading(true);
+
+    getProjectCalculations(currentProjectId)
+      .then(async (calculations) => {
+        setCalculationsList(calculations);
+
+        if (calculations.length > 0) {
+          const latestCalc = calculations[0];
+          setCurrentCalculationId(latestCalc.id);
+
+          const fullCalc = await getCalculationById(
+            currentProjectId,
+            latestCalc.id,
+          );
+          setForm({
+            tank_volume: fullCalc.input.tank_volume,
+            clearance_l: fullCalc.input.clearance_l,
+            crest_width_b: fullCalc.input.crest_width_b,
+            plain_wall_height: fullCalc.input.plain_wall_height,
+          });
+          setResult(toCalculationResult(fullCalc));
+        } else {
+          setCurrentCalculationId(null);
+          setForm(EMPTY_FORM);
+          setResult(null);
+        }
+      })
+      .catch((e) => {
+        push(
+          e instanceof ApiError ? e.message : 'Ошибка загрузки истории',
+          'error',
+        );
+      })
+      .finally(() => setLoading(false));
+  }, [currentProjectId]);
+
+  // Загрузка конкретного расчета при выборе из списка
+  const handleSelectCalculation = async (calcId: number) => {
+    if (!currentProjectId || calcId === currentCalculationId) return;
+
+    setLoading(true);
+    setCurrentCalculationId(calcId);
+    try {
+      const fullCalc = await getCalculationById(currentProjectId, calcId);
+      setForm({
+        tank_volume: fullCalc.input.tank_volume,
+        clearance_l: fullCalc.input.clearance_l,
+        crest_width_b: fullCalc.input.crest_width_b,
+        plain_wall_height: fullCalc.input.plain_wall_height,
+      });
+      setResult(toCalculationResult(fullCalc));
+    } catch (e) {
+      push('Не удалось загрузить расчет', 'error');
+    } finally {
+      setLoading(false);
+    }
+  };
+
   const waveScene = useMemo(() => {
     if (
       !result?.wave ||
@@ -135,15 +203,15 @@ export function App() {
   }, [result]);
 
   const handleSubmit = async (values: FormValues) => {
-    if (!currentProjectId) {
-      push('Сначала выберите или создайте проект', 'error');
-      return;
-    }
+    if (!currentProjectId) return;
 
     setLoading(true);
     try {
-      // 1. Выполняем и сохраняем расчет на сервере в рамках проекта
       const savedData = await saveCalculation(currentProjectId, values);
+
+      // Обновляем список истории
+      setCalculationsList((prev) => [savedData, ...prev]);
+      setCurrentCalculationId(savedData.id);
 
       setForm({
         tank_volume: savedData.input.tank_volume,
@@ -151,9 +219,7 @@ export function App() {
         crest_width_b: savedData.input.crest_width_b,
         plain_wall_height: savedData.input.plain_wall_height,
       });
-
       setResult(toCalculationResult(savedData));
-
       push('Расчет выполнен и сохранен', 'success');
     } catch (e) {
       push(e instanceof ApiError ? e.message : 'Ошибка расчёта', 'error');
@@ -241,6 +307,9 @@ export function App() {
         projects={projectsList}
         currentProjectId={currentProjectId}
         onSelectProject={handleSelectProject}
+        calculations={calculationsList}
+        currentCalculationId={currentCalculationId}
+        onSelectCalculation={handleSelectCalculation}
         aside={
           <PropertiesPanel
             values={form}
